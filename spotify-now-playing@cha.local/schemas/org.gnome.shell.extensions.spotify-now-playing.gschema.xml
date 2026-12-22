@@ -21,5 +21,23 @@
       <default>300</default>
       <summary>상단바 곡 제목의 최대 너비(px)</summary>
     </key>
+    <key name="show-panel-cover" type="b">
+      <default>true</default>
+      <summary>상단바에 앨범 아트 썸네일 표시</summary>
+    </key>
+    <key name="show-desktop-widget" type="b">
+      <default>true</default>
+      <summary>바탕화면 위젯 표시</summary>
+    </key>
+    <key name="desktop-widget-x" type="i">
+      <default>-1</default>
+      <summary>바탕화면 위젯의 가로 위치(px)</summary>
+      <description>주 모니터 왼쪽 위 기준. 음수면 기본 위치(오른쪽 위)를 씁니다.</description>
+    </key>
+    <key name="desktop-widget-y" type="i">
+      <default>-1</default>
+      <summary>바탕화면 위젯의 세로 위치(px)</summary>
+      <description>주 모니터 왼쪽 위 기준. 음수면 기본 위치(오른쪽 위)를 씁니다.</description>
+    </key>
   </schema>
 </schemalist>

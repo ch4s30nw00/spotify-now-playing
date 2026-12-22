@@ -76,3 +76,90 @@
 .snp-empty {
     padding: 6px 0;
 }
+
+/* Album art thumbnail in the top bar */
+
+.snp-panel-cover {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background-size: cover;
+}
+
+/* Desktop widget: a dark glass card, readable on any wallpaper */
+
+.snp-desktop {
+    width: 380px;
+    padding: 14px;
+    spacing: 16px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(22, 22, 26, 0.80);
+    color: #ffffff;
+}
+
+.snp-desktop:active {
+    background-color: rgba(22, 22, 26, 0.92);
+}
+
+.snp-desktop-cover {
+    width: 124px;
+    height: 124px;
+    border-radius: 12px;
+    background-size: cover;
+    background-color: rgba(255, 255, 255, 0.10);
+}
+
+.snp-desktop-info {
+    spacing: 3px;
+}
+
+.snp-desktop-title {
+    font-weight: bold;
+    font-size: 1.2em;
+    color: #ffffff;
+}
+
+.snp-desktop-artist {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.snp-desktop .snp-controls {
+    padding-top: 4px;
+}
+
+.snp-desktop .snp-control {
+    padding: 8px;
+    color: #ffffff;
+}
+
+.snp-desktop .snp-control:hover,
+.snp-desktop .snp-control:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.snp-desktop .snp-control:active {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.snp-desktop .snp-control-main {
+    padding: 9px;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.snp-desktop .snp-control-main:hover,
+.snp-desktop .snp-control-main:focus {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.snp-desktop .snp-time {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.snp-desktop .slider {
+    color: #ffffff;
+    -barlevel-height: 4px;
+    -barlevel-background-color: rgba(255, 255, 255, 0.24);
+    -barlevel-active-background-color: #ffffff;
+    -slider-handle-radius: 6px;
+}

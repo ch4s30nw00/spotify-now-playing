@@ -48,6 +48,40 @@ export default class SpotifyNowPlayingPrefs extends ExtensionPreferences {
             Gio.SettingsBindFlags.DEFAULT);
         group.add(width);
 
+        const panelCover = new Adw.SwitchRow({
+            title: '상단바에 앨범 아트 표시',
+            subtitle: '음표 아이콘 대신 작은 앨범 아트를 보여줍니다',
+        });
+        settings.bind('show-panel-cover', panelCover, 'active',
+            Gio.SettingsBindFlags.DEFAULT);
+        group.add(panelCover);
+
+        const desktopGroup = new Adw.PreferencesGroup({
+            title: '바탕화면 위젯',
+            description: '위젯을 끌어서 원하는 곳에 둘 수 있습니다',
+        });
+        page.add(desktopGroup);
+
+        const desktopWidget = new Adw.SwitchRow({title: '바탕화면에 위젯 표시'});
+        settings.bind('show-desktop-widget', desktopWidget, 'active',
+            Gio.SettingsBindFlags.DEFAULT);
+        desktopGroup.add(desktopWidget);
+
+        const resetButton = new Gtk.Button({
+            label: '초기화',
+            valign: Gtk.Align.CENTER,
+        });
+        resetButton.connect('clicked', () => {
+            settings.reset('desktop-widget-x');
+            settings.reset('desktop-widget-y');
+        });
+        const resetRow = new Adw.ActionRow({
+            title: '위젯 위치',
+            subtitle: '기본 위치(오른쪽 위)로 되돌립니다',
+        });
+        resetRow.add_suffix(resetButton);
+        desktopGroup.add(resetRow);
+
         window.add(page);
     }
 }
