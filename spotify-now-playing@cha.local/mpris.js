@@ -10,6 +10,12 @@ const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
 const MPRIS_PATH = '/org/mpris/MediaPlayer2';
 const PLAYER_IFACE = 'org.mpris.MediaPlayer2.Player';
 
+// How long after a change to ask the player for its state again, how often to
+// keep asking while the track has no title or cover yet, and when to give up.
+const REFRESH_FIRST_MS = 700;
+const REFRESH_RETRY_MS = 1000;
+const REFRESH_MAX_RETRIES = 30;
+
 /** One MPRIS player on the session bus (Spotify, a browser, ...). */
 class MprisPlayer {
     constructor(busName, onChanged) {
@@ -19,10 +25,13 @@ class MprisPlayer {
         this._cancellable = new Gio.Cancellable();
         this._proxy = null;
         this._signalIds = [];
+        this._refreshId = 0;
+        this._refreshTries = 0;
 
         Gio.DBusProxy.new_for_bus(
             Gio.BusType.SESSION,
-            Gio.DBusProxyFlags.DO_NOT_AUTO_START,
+            Gio.DBusProxyFlags.DO_NOT_AUTO_START |
+                Gio.DBusProxyFlags.GET_INVALIDATED_PROPERTIES,
             null,
             busName, MPRIS_PATH, PLAYER_IFACE,
             this._cancellable,
@@ -35,13 +44,84 @@ class MprisPlayer {
                     return;
                 }
                 this._signalIds = [
-                    this._proxy.connect('g-properties-changed', () => this._onChanged()),
+                    this._proxy.connect('g-properties-changed', () => {
+                        this._onChanged();
+                        this._queueRefresh();
+                    }),
                     this._proxy.connect('g-signal', (_proxy, _sender, signalName) => {
                         if (signalName === 'Seeked')
                             this._onChanged();
                     }),
                 ];
                 this._onChanged();
+                this._queueRefresh();
+            });
+    }
+
+    /**
+     * Change signals cannot be trusted on their own: a player may announce
+     * a new track before it knows the title and cover, and stay silent once
+     * it does. So after every change, ask for the full state again, and
+     * keep asking for a while if the track is still incomplete.
+     */
+    _queueRefresh() {
+        this._refreshTries = 0;
+        this._armRefresh(REFRESH_FIRST_MS);
+    }
+
+    _armRefresh(delay) {
+        if (this._refreshId)
+            GLib.source_remove(this._refreshId);
+        this._refreshId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            this._refreshId = 0;
+            this._refresh();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _retryRefresh() {
+        if (this._refreshTries++ < REFRESH_MAX_RETRIES)
+            this._armRefresh(REFRESH_RETRY_MS);
+    }
+
+    _refresh() {
+        if (!this._proxy)
+            return;
+        this._proxy.get_connection().call(
+            this.busName, MPRIS_PATH,
+            'org.freedesktop.DBus.Properties', 'GetAll',
+            new GLib.Variant('(s)', [PLAYER_IFACE]),
+            new GLib.VariantType('(a{sv})'),
+            Gio.DBusCallFlags.NONE, 2000, this._cancellable,
+            (connection, result) => {
+                let props;
+                try {
+                    [props] = connection.call_finish(result).deepUnpack();
+                } catch (e) {
+                    if (!isCancelled(e) && this._proxy)
+                        this._retryRefresh();
+                    return;
+                }
+                if (!this._proxy)
+                    return;
+
+                let changed = false;
+                for (const [name, value] of Object.entries(props)) {
+                    // Position moves constantly and is read separately.
+                    if (name === 'Position')
+                        continue;
+                    const cached = this._proxy.get_cached_property(name);
+                    if (!cached || !cached.equal(value)) {
+                        this._proxy.set_cached_property(name, value);
+                        changed = true;
+                    }
+                }
+                if (changed)
+                    this._onChanged();
+
+                const {title, artUrl} = this.metadata;
+                if (!title || !artUrl)
+                    this._retryRefresh();
             });
     }
 
@@ -120,6 +200,10 @@ class MprisPlayer {
 
     destroy() {
         this._cancellable.cancel();
+        if (this._refreshId) {
+            GLib.source_remove(this._refreshId);
+            this._refreshId = 0;
+        }
         for (const id of this._signalIds)
             this._proxy.disconnect(id);
         this._signalIds = [];

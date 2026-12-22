@@ -3,6 +3,9 @@ import GLib from 'gi://GLib';
 
 import {isCancelled} from './util.js';
 
+const RETRY_DELAY_MS = 3000;
+const MAX_RETRIES = 3;
+
 /**
  * Turns a cover art URL into a local file St can paint.
  *
@@ -16,6 +19,8 @@ export class CoverLoader {
         this._url = '';
         this._cancellable = null;
         this._cached = null;
+        this._retryId = 0;
+        this._retries = 0;
         this.file = null;
     }
 
@@ -23,8 +28,13 @@ export class CoverLoader {
         if (url === this._url)
             return;
         this._url = url;
-        this._cancellable?.cancel();
-        this._cancellable = null;
+        this._retries = 0;
+        this._load();
+    }
+
+    _load() {
+        const url = this._url;
+        this._cancelPending();
 
         if (!url) {
             this._show(null, false);
@@ -48,7 +58,7 @@ export class CoverLoader {
                 [, contents] = source.load_contents_finish(result);
             } catch (e) {
                 if (!isCancelled(e))
-                    this._show(null, false);
+                    this._failed();
                 return;
             }
             GLib.mkdir_with_parents(this._cacheDir, 0o700);
@@ -60,12 +70,33 @@ export class CoverLoader {
                         target.replace_contents_finish(writeResult);
                     } catch (e) {
                         if (!isCancelled(e))
-                            this._show(null, false);
+                            this._failed();
                         return;
                     }
                     this._show(target, true);
                 });
         });
+    }
+
+    /** The download failed: show no cover and try again a few times. */
+    _failed() {
+        this._show(null, false);
+        if (this._retries++ >= MAX_RETRIES)
+            return;
+        this._retryId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RETRY_DELAY_MS, () => {
+            this._retryId = 0;
+            this._load();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _cancelPending() {
+        this._cancellable?.cancel();
+        this._cancellable = null;
+        if (this._retryId) {
+            GLib.source_remove(this._retryId);
+            this._retryId = 0;
+        }
     }
 
     _show(file, cached) {
@@ -79,8 +110,7 @@ export class CoverLoader {
     }
 
     destroy() {
-        this._cancellable?.cancel();
-        this._cancellable = null;
+        this._cancelPending();
         this._cached?.delete_async(GLib.PRIORITY_DEFAULT, null, null);
         this._cached = null;
         this.file = null;
