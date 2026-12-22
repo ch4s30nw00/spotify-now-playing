@@ -1,0 +1,8 @@
+{
+  "uuid": "spotify-now-playing@cha.local",
+  "name": "Spotify Now Playing",
+  "description": "상단바에 Spotify에서 재생 중인 곡을 표시하고, 클릭하면 앨범 아트와 재생 컨트롤 위젯을 보여줍니다.",
+  "shell-version": ["48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.spotify-now-playing",
+  "url": ""
+}

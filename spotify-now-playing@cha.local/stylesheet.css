@@ -1,0 +1,78 @@
+.snp-panel-box {
+    spacing: 6px;
+}
+
+.snp-content {
+    spacing: 10px;
+    padding: 4px 6px 2px 6px;
+}
+
+.snp-cover {
+    width: 260px;
+    height: 260px;
+    border-radius: 12px;
+    background-size: cover;
+    background-color: rgba(128, 128, 128, 0.18);
+}
+
+.snp-text {
+    spacing: 2px;
+}
+
+.snp-title,
+.snp-artist,
+.snp-album,
+.snp-empty {
+    max-width: 260px;
+}
+
+.snp-title {
+    font-weight: bold;
+    font-size: 1.15em;
+}
+
+.snp-album {
+    font-size: 0.9em;
+}
+
+.snp-progress {
+    spacing: 8px;
+}
+
+.snp-time {
+    font-size: 0.85em;
+    font-feature-settings: "tnum";
+    min-width: 2.6em;
+}
+
+.snp-controls {
+    spacing: 16px;
+}
+
+.snp-control {
+    border-radius: 99px;
+    padding: 10px;
+}
+
+.snp-control:hover,
+.snp-control:focus {
+    background-color: rgba(128, 128, 128, 0.25);
+}
+
+.snp-control:active {
+    background-color: rgba(128, 128, 128, 0.4);
+}
+
+.snp-control-main {
+    padding: 12px;
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+.snp-control-main:hover,
+.snp-control-main:focus {
+    background-color: rgba(128, 128, 128, 0.35);
+}
+
+.snp-empty {
+    padding: 6px 0;
+}

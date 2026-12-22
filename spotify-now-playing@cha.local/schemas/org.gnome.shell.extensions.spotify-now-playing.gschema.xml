@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.spotify-now-playing"
+          path="/org/gnome/shell/extensions/spotify-now-playing/">
+    <key name="spotify-only" type="b">
+      <default>true</default>
+      <summary>Spotify만 표시</summary>
+      <description>끄면 브라우저 등 다른 MPRIS 플레이어도 표시합니다.</description>
+    </key>
+    <key name="panel-position" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>"left"</default>
+      <summary>상단바에서의 위치</summary>
+    </key>
+    <key name="max-label-width" type="i">
+      <range min="80" max="800"/>
+      <default>300</default>
+      <summary>상단바 곡 제목의 최대 너비(px)</summary>
+    </key>
+  </schema>
+</schemalist>
